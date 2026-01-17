@@ -1,0 +1,101 @@
+index.html
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>แบบจำลอง Br – W – Exp</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body { font-family: sans-serif; padding: 20px; }
+input, select { margin: 5px 0; }
+canvas { max-width: 650px; margin-top: 20px; }
+</style>
+</head>
+
+<body>
+<h1>แบบจำลองความสัมพันธ์เชิงเศรษฐศาสตร์</h1>
+
+<select id="var">
+  <option value="W">ค่าจ้างขั้นต่ำ (W)</option>
+  <option value="Exp">รายจ่ายครัวเรือน (Exp)</option>
+  <option value="Br">อัตราการเกิด (Br)</option>
+</select>
+
+<br>
+<input type="number" id="value" placeholder="กรอกค่า">
+<button onclick="calc()">คำนวณ</button>
+
+<h3>ผลลัพธ์ค่าดุลยภาพ</h3>
+<p id="out"></p>
+
+<canvas id="bar"></canvas>
+<canvas id="line"></canvas>
+
+<p id="explain"></p>
+
+<script>
+let barChart, lineChart;
+
+function calc(){
+  const v = document.getElementById("var").value;
+  const x = parseFloat(document.getElementById("value").value);
+  if(isNaN(x)) return;
+
+  let W, Exp, Br;
+
+  if(v==="W"){
+    W=x;
+    Exp=(W+18.505)/0.025;
+    Br=22.006-0.001*Exp;
+  }
+  if(v==="Exp"){
+    Exp=x;
+    W=-18.505+0.025*Exp;
+    Br=22.006-0.001*Exp;
+  }
+  if(v==="Br"){
+    Br=x;
+    Exp=(22.006-Br)/0.001;
+    W=-18.505+0.025*Exp;
+  }
+
+  document.getElementById("out").innerHTML =
+    `Br = ${Br.toFixed(2)}<br>W = ${W.toFixed(2)}<br>Exp = ${Exp.toFixed(0)}`;
+
+  drawBar(W,Exp,Br);
+  drawLine();
+
+  document.getElementById("explain").innerText =
+    "กราฟเส้นแสดงให้เห็นว่า เมื่อรายจ่ายครัวเรือนเพิ่มขึ้น อัตราการเกิดมีแนวโน้มลดลง " +
+    "สะท้อนถึงภาระทางเศรษฐกิจที่ส่งผลต่อการตัดสินใจมีบุตร ในขณะที่ค่าจ้างขั้นต่ำมีความสัมพันธ์เชิงบวกกับรายจ่ายครัวเรือน";
+}
+
+function drawBar(W,Exp,Br){
+  if(barChart) barChart.destroy();
+  barChart=new Chart(document.getElementById("bar"),{
+    type:"bar",
+    data:{
+      labels:["W","Exp","Br"],
+      datasets:[{label:"ค่าดุลยภาพ",data:[W,Exp,Br]}]
+    }
+  });
+}
+
+function drawLine(){
+  if(lineChart) lineChart.destroy();
+  const exp=[], br=[];
+  for(let e=5000;e<=30000;e+=1000){
+    exp.push(e);
+    br.push(22.006-0.001*e);
+  }
+  lineChart=new Chart(document.getElementById("line"),{
+    type:"line",
+    data:{
+      labels:exp,
+      datasets:[{label:"Exp vs Br",data:br}]
+    }
+  });
+}
+</script>
+</body>
+</html>
